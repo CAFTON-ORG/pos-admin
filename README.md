@@ -39,16 +39,20 @@ Needs Node 24 and pnpm, and pos-api running (default `http://localhost:3000`).
 | Script           | What it does                         |
 | ---------------- | ------------------------------------ |
 | `pnpm dev`       | Dev server on port 3002              |
-| `pnpm build`     | Production build (standalone output) |
+| `pnpm build`     | Production build                     |
 | `pnpm start`     | Serve the build on port 3002         |
 | `pnpm lint`      | ESLint (shadcn-only UI rules)        |
 | `pnpm typecheck` | Route types + `tsc --noEmit`         |
 
-## Deploy
+## Deploy (Vercel)
 
-`Dockerfile` builds the standalone server, like pos-web's. Set `API_ORIGIN` to pos-api's URL (read at runtime). The health check is `GET /healthz`. pos-api needs no CORS change: only this app's server calls it.
+Production runs on Vercel through its GitHub integration: every push to `main` builds a production deployment, and every other branch or PR gets a preview. Vercel holds a production deployment off the custom domain until CI's "Lint and type-check" job passes (Settings → Build and Deployment → Deployment Checks).
 
-To manage the Render service's env vars from GitHub, run the **Production** workflow (`.github/workflows/production.yml`; setup steps are at the top of the file). Add `API_ORIGIN` to the repo's `production` environment (as a variable), with `RENDER_API_KEY` and `RENDER_SERVICE_ID`. The workflow replaces every variable on the service with what's there, then deploys.
+Vercel project settings: framework Next.js, root directory `./`, default build, install and output settings (pnpm comes from `packageManager`), Node.js 24 (from `engines`). Set the function region close to pos-api.
+
+`API_ORIGIN` lives in GitHub (Settings → Environments → `production`), like pos-api's and pos-web's settings. After changing it, run **Actions → Production → Run workflow**: it copies it to Vercel's Production environment and redeploys `main` (setup steps are at the top of `.github/workflows/production.yml`). Preview values are set in Vercel directly.
+
+`GET /healthz` returns `200` without calling pos-api. pos-api needs no CORS change: only this app's server calls it.
 
 ## Environment
 
